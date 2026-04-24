@@ -432,119 +432,116 @@ struct ChallengeDetail {
 
   @Builder
   buildQuestionChallenge() {
-    if (!this.challenge || !this.challenge.questionData) {
-      return;
-    }
-    const questionData = this.challenge.questionData;
+    if (this.challenge && this.challenge.questionData) {
+      Column() {
+        Text('❓ 知识问答')
+          .fontSize(18)
+          .fontWeight(FontWeight.Bold)
+          .fontColor('#333333')
+          .width('100%')
+          .margin({ bottom: 16 })
 
-    Column() {
-      Text('❓ 知识问答')
-        .fontSize(18)
-        .fontWeight(FontWeight.Bold)
-        .fontColor('#333333')
-        .width('100%')
-        .margin({ bottom: 16 })
+        Text(this.challenge.questionData!.question)
+          .fontSize(16)
+          .fontWeight(FontWeight.Medium)
+          .fontColor('#333333')
+          .width('100%')
+          .lineHeight(24)
+          .margin({ bottom: 20 })
 
-      Text(questionData.question)
-        .fontSize(16)
-        .fontWeight(FontWeight.Medium)
-        .fontColor('#333333')
-        .width('100%')
-        .lineHeight(24)
-        .margin({ bottom: 20 })
+        ForEach(this.challenge.questionData!.options, (option: string, index: number) => {
+          Column() {
+            Row() {
+              Text(String.fromCharCode(65 + index))
+                .fontSize(16)
+                .fontWeight(this.selectedOption === index ? FontWeight.Bold : FontWeight.Medium)
+                .fontColor(this.selectedOption === index ? Color.White : '#666666')
+                .width(32)
+                .height(32)
+                .textAlign(TextAlign.Center)
+                .backgroundColor(this.selectedOption === index ? '#FF6B35' : '#F5F5F5')
+                .borderRadius(16)
+                .margin({ right: 12 })
 
-      ForEach(questionData.options, (option: string, index: number) => {
-        Column() {
-          Row() {
-            Text(String.fromCharCode(65 + index))
-              .fontSize(16)
-              .fontWeight(this.selectedOption === index ? FontWeight.Bold : FontWeight.Medium)
-              .fontColor(this.selectedOption === index ? Color.White : '#666666')
-              .width(32)
-              .height(32)
-              .textAlign(TextAlign.Center)
-              .backgroundColor(this.selectedOption === index ? '#FF6B35' : '#F5F5F5')
-              .borderRadius(16)
-              .margin({ right: 12 })
+              Text(option)
+                .fontSize(14)
+                .fontColor('#333333')
+                .layoutWeight(1)
 
-            Text(option)
-              .fontSize(14)
-              .fontColor('#333333')
-              .layoutWeight(1)
-
-            if (this.showResult) {
-              if (index === questionData.correctIndex) {
-                Text('✓')
-                  .fontSize(18)
-                  .fontColor('#4CAF50')
-                  .fontWeight(FontWeight.Bold)
-              } else if (this.selectedOption === index && index !== questionData.correctIndex) {
-                Text('✗')
-                  .fontSize(18)
-                  .fontColor('#F44336')
-                  .fontWeight(FontWeight.Bold)
+              if (this.showResult) {
+                if (index === this.challenge.questionData!.correctIndex) {
+                  Text('✓')
+                    .fontSize(18)
+                    .fontColor('#4CAF50')
+                    .fontWeight(FontWeight.Bold)
+                } else if (this.selectedOption === index && index !== this.challenge.questionData!.correctIndex) {
+                  Text('✗')
+                    .fontSize(18)
+                    .fontColor('#F44336')
+                    .fontWeight(FontWeight.Bold)
+                }
               }
             }
+            .width('100%')
+            .padding(16)
+          }
+          .width('100%')
+          .backgroundColor(this.selectedOption === index ? '#FFF3E0' : Color.White)
+          .border({ 
+            width: 1, 
+            color: this.selectedOption === index ? '#FF6B35' : '#E0E0E0' 
+          })
+          .borderRadius(12)
+          .margin({ bottom: 12 })
+          .opacity(this.showResult && index !== this.selectedOption && index !== this.challenge.questionData!.correctIndex ? 0.5 : 1)
+          .onClick(() => {
+            if (!this.showResult) {
+              this.selectedOption = index;
+            }
+          })
+        })
+
+        if (this.showResult) {
+          Column() {
+            Text('💡 解析')
+              .fontSize(14)
+              .fontWeight(FontWeight.Medium)
+              .fontColor('#333333')
+              .width('100%')
+              .margin({ bottom: 8 })
+
+            Text(this.challenge.questionData!.explanation)
+              .fontSize(14)
+              .fontColor('#666666')
+              .width('100%')
+              .lineHeight(22)
           }
           .width('100%')
           .padding(16)
+          .backgroundColor('#E3F2FD')
+          .borderRadius(12)
+          .margin({ top: 8, bottom: 16 })
         }
-        .width('100%')
-        .backgroundColor(this.selectedOption === index ? '#FFF3E0' : Color.White)
-        .border({ 
-          width: 1, 
-          color: this.selectedOption === index ? '#FF6B35' : '#E0E0E0' 
-        })
-        .borderRadius(12)
-        .margin({ bottom: 12 })
-        .opacity(this.showResult && index !== this.selectedOption && index !== questionData.correctIndex ? 0.5 : 1)
-        .onClick(() => {
-          if (!this.showResult) {
-            this.selectedOption = index;
-          }
-        })
-      })
 
-      if (this.showResult) {
-        Column() {
-          Text('💡 解析')
-            .fontSize(14)
-            .fontWeight(FontWeight.Medium)
-            .fontColor('#333333')
+        if (!this.showResult) {
+          Button('提交答案')
             .width('100%')
-            .margin({ bottom: 8 })
-
-          Text(questionData.explanation)
-            .fontSize(14)
-            .fontColor('#666666')
-            .width('100%')
-            .lineHeight(22)
+            .height(48)
+            .backgroundColor(this.selectedOption >= 0 ? '#FF6B35' : '#BDBDBD')
+            .fontColor(Color.White)
+            .fontSize(16)
+            .margin({ top: 8 })
+            .enabled(this.selectedOption >= 0)
+            .onClick(() => {
+              this.checkAnswer();
+            })
         }
-        .width('100%')
-        .padding(16)
-        .backgroundColor('#E3F2FD')
-        .borderRadius(12)
-        .margin({ top: 8, bottom: 16 })
       }
-
-      if (!this.showResult) {
-        Button('提交答案')
-          .width('100%')
-          .height(48)
-          .backgroundColor(this.selectedOption >= 0 ? '#FF6B35' : '#BDBDBD')
-          .fontColor(Color.White)
-          .fontSize(16)
-          .margin({ top: 8 })
-          .enabled(this.selectedOption >= 0)
-          .onClick(() => {
-            this.checkAnswer();
-          })
-      }
+      .width('100%')
+      .padding(20)
+      .backgroundColor(Color.White)
+      .borderRadius(16)
     }
-    .width('100%')
-    .padding(20)
-    .backgroundColor(Color.White)
-    .borderRadius(16)
   }
 
   @Builder

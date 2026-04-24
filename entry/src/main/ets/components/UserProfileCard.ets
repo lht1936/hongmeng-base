@@ -1,9 +1,10 @@
 import { mockUser } from '../data/MockData';
+import { User } from '../model/User';
 import { PointManager } from '../utils/PointManager';
 
 @Component
 export struct UserProfileCard {
-  @State user = mockUser;
+  @State user: User = mockUser;
 
   build() {
     Column() {
